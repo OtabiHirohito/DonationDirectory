@@ -5,11 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>寄付先一覧</title>
 <meta name="description" content="信頼できる寄付先団体（国際支援・動物保護）をまとめたディレクトリ。ランダムボタンでおすすめの寄付先ページにジャンプできます。">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (stored === 'dark' || (!stored && prefersDark)) {
+        document.documentElement.classList.add('dark-mode');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#1a1a1a');
+      }
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav>
-<div class="nav-title">目次</div>
+<div class="nav-title">
+<span>目次</span>
+<button id="btn-theme" class="theme-toggle" type="button" aria-pressed="false" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
+<span class="theme-icon" aria-hidden="true">🌙</span>
+</button>
+</div>
 <ul>
 <li style="padding-left:0px"><a href="#donation-list" data-toc-id="donation-list">寄付先一覧</a></li>
 <li style="padding-left:12px"><a href="#msf" data-toc-id="msf">国境なき医師団</a></li>

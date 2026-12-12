@@ -113,3 +113,61 @@ function setupRandomJump() {
 handleAutoRandomJump();
 setupTocScrollSpy();
 setupRandomJump();
+
+/* ------------------------------------------------------------------ */
+/* ダークモード: 手動切り替え・設定の保存・OS設定への追従               */
+/* ------------------------------------------------------------------ */
+const THEME_STORAGE_KEY = 'theme';
+
+function readStoredTheme() {
+  try {
+    const value = localStorage.getItem(THEME_STORAGE_KEY);
+    return value === 'dark' || value === 'light' ? value : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.classList.toggle('dark-mode', isDark);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#1a1a1a' : '#ffffff');
+
+  const btn = document.getElementById('btn-theme');
+  if (!btn) return;
+  const label = isDark ? 'ライトモードに切り替え' : 'ダークモードに切り替え';
+  btn.setAttribute('aria-pressed', String(isDark));
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  const icon = btn.querySelector('.theme-icon');
+  if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+}
+
+function setupThemeToggle() {
+  // head内の初期化スクリプトが付けた状態にUIを同期
+  applyTheme(document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light');
+
+  const btn = document.getElementById('btn-theme');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark-mode') ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+
+  if (window.matchMedia) {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (event) => {
+      // 手動で選んだ設定がある場合はそちらを優先する
+      if (readStoredTheme()) return;
+      applyTheme(event.matches ? 'dark' : 'light');
+    };
+    if (media.addEventListener) media.addEventListener('change', onChange);
+    else if (media.addListener) media.addListener(onChange);
+  }
+}
+
+setupThemeToggle();
